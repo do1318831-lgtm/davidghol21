@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>daviddhol — Instalaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #14171f;
+    --surface2: #1c2030;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent: #00d4a0;
+    --accent-dim: rgba(0,212,160,0.12);
+    --accent2: #3b82f6;
+    --accent2-dim: rgba(59,130,246,0.12);
+    --danger: #f87171;
+    --danger-dim: rgba(248,113,113,0.1);
+    --font: 'Sora', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Background grid pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* Header */
+  .top-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .brand-icon {
+    width: 38px; height: 38px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    font-size: 18px;
+  }
+
+  .brand-text h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .brand-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+    font-family: var(--mono);
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .stat-card:nth-child(2)::before { background: var(--accent2); }
+  .stat-card:nth-child(3)::before { background: #a78bfa; }
+  .stat-card:nth-child(4)::before { background: #fb923c; }
+
+  .stat-label { font-size: 11px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-val { font-size: 26px; font-weight: 600; color: var(--text); margin-top: 4px; font-family: var(--mono); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 11px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  input[type="text"], select {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-wrap input { width: 100%; padding-left: 34px; }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  select { cursor: pointer; min-width: 160px; }
+  select option { background: #1c2030; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0d0f14;
+  }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+
+  /* Table */
+  .table-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-header-left { display: flex; align-items: center; gap: 10px; }
+
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,212,160,0.4); }
+    50% { opacity: 0.8; box-shadow: 0 0 0 5px rgba(0,212,160,0); }
+  }
+
+  .table-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .count-pill {
+    font-size: 11px;
+    font-family: var(--mono);
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,212,160,0.2);
+  }
+
+  .overflow-x { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+
+  thead tr { background: var(--surface2); }
+
+  th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.15s;
+  }
+  th:hover { color: var(--text); }
+  th.sorted { color: var(--accent); }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr {
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  tbody tr:hover td { background: rgba(255,255,255,0.025); }
+
+  .col-num { width: 44px; }
+  .col-user { width: 130px; }
+  .col-qty { width: 80px; }
+  .col-plat { width: 140px; }
+  .col-svc { width: 130px; }
+  .col-notes { }
+  .col-act { width: 40px; }
+
+  .row-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .user-name {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .qty-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .qty-dash {
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .tag-plat {
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    border: 1px solid var(--border2);
+  }
+
+  .tag-imperium {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,160,0.2);
+  }
+
+  .tag-arc {
+    background: var(--accent2-dim);
+    color: var(--accent2);
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+
+  .tag-rainbow {
+    background: rgba(167,139,250,0.1);
+    color: #a78bfa;
+    border: 1px solid rgba(167,139,250,0.2);
+  }
+
+  .tag-spoofer {
+    background: rgba(251,146,60,0.1);
+    color: #fb923c;
+    border: 1px solid rgba(251,146,60,0.2);
+  }
+
+  .svc-empty { color: var(--muted); font-size: 13px; }
+
+  .notes-text {
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    font-size: 15px;
+  }
+  .btn-del:hover { color: var(--danger); background: var(--danger-dim); }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 1.5rem;
+    width: 360px;
+    max-width: 95vw;
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .modal-head h3 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 2px;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  .form-row { margin-bottom: 12px; }
+
+  .form-row label {
+    display: block;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+  }
+
+  .form-row input,
+  .form-row select,
+  .form-row textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-row textarea { resize: vertical; min-height: 70px; }
+
+  .form-row input:focus,
+  .form-row select:focus,
+  .form-row textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 13px;
+    font-family: var(--mono);
+    padding: 10px 18px;
+    border-radius: 8px;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>daviddhol</h1>
+        <p>PANEL DE INSTALACIONES v1.0</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo registro
+    </button>
+  </div>
+
+  <div class="stats-row" id="stats-row"></div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Buscar usuario..." oninput="render()">
+    </div>
+    <select id="filter-svc" onchange="render()">
+      <option value="">Todos los servicios</option>
+      <option value="Imperium">Imperium</option>
+      <option value="Arc Raiders">Arc Raiders</option>
+      <option value="Rainbow Six">Rainbow Six</option>
+      <option value="Spoofer">Spoofer</option>
+    </select>
+    <select id="filter-plat" onchange="render()">
+      <option value="">Todas las plataformas</option>
+      <option value="Página Web">Página Web</option>
+      <option value="Discord">Discord</option>
+      <option value="Arc Raiders">Arc Raiders</option>
+    </select>
+    <button class="btn btn-ghost" onclick="exportCSV()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exportar CSV
+    </button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header">
+      <div class="table-header-left">
+        <div class="live-dot"></div>
+        <span class="table-label">Registros</span>
+        <span class="count-pill" id="count-pill">13</span>
+      </div>
+    </div>
+    <div class="overflow-x">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th class="col-user" onclick="sortBy('usuario')" id="th-usuario">USUARIO</th>
+            <th class="col-qty" onclick="sortBy('cantidad')" id="th-cantidad">CANTIDAD</th>
+            <th class="col-plat">PLATAFORMA</th>
+            <th class="col-svc">SERVICIO</th>
+            <th class="col-notes">NOTAS</th>
+            <th class="col-act"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Nuevo registro</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-row"><label>Usuario</label><input id="f-user" type="text" placeholder="Nombre de usuario"></div>
+    <div class="form-row"><label>Cantidad</label><input id="f-qty" type="text" placeholder="Ej: 478  o  ---"></div>
+    <div class="form-row"><label>Plataforma</label><input id="f-plat" type="text" placeholder="Página Web, Discord..."></div>
+    <div class="form-row"><label>Servicio</label>
+      <select id="f-svc">
+        <option value="">Sin servicio</option>
+        <option value="Imperium">Imperium</option>
+        <option value="Arc Raiders">Arc Raiders</option>
+        <option value="Rainbow Six">Rainbow Six</option>
+        <option value="Spoofer">Spoofer</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Notas</label><textarea id="f-notes" placeholder="Observaciones..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveRow()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_DATA = [
+  {id:1,usuario:'Rodney',cantidad:'478',plataforma:'Página Web',servicio:'Imperium',notas:''},
+  {id:2,usuario:'oscar',cantidad:'460',plataforma:'Página Web',servicio:'Imperium',notas:''},
+  {id:3,usuario:'dany',cantidad:'456',plataforma:'Página Web',servicio:'Imperium',notas:''},
+  {id:4,usuario:'miguel6527',cantidad:'---',plataforma:'perrilloswz',servicio:'Imperium',notas:''},
+  {id:5,usuario:'Mandara',cantidad:'536',plataforma:'Página Web',servicio:'Arc Raiders',notas:'Correo: brianj021892@gmail.com'},
+  {id:6,usuario:'REVOLTADO',cantidad:'533',plataforma:'Arc Raiders',servicio:'',notas:''},
+  {id:7,usuario:'Stanley',cantidad:'491',plataforma:'Arc Raiders',servicio:'',notas:''},
+  {id:8,usuario:'Sellout',cantidad:'517',plataforma:'Spoofer',servicio:'Imperium',notas:''},
+  {id:9,usuario:'leo',cantidad:'610',plataforma:'Arc Raiders',servicio:'',notas:'Se le hizo wipe en los discos, pero aún no manda mensaje'},
+  {id:10,usuario:'Angel',cantidad:'505',plataforma:'Rainbow Six',servicio:'',notas:''},
+  {id:11,usuario:'Humberto',cantidad:'529',plataforma:'Imperium',servicio:'',notas:''},
+  {id:12,usuario:'Nozi89',cantidad:'580',plataforma:'Discord',servicio:'Arc Raiders',notas:''},
+  {id:13,usuario:'osquel',cantidad:'562',plataforma:'Discord',servicio:'Imperium',notas:''},
+];
+
+const STORAGE_KEY = 'daviddhol_instalaciones';
+const STORAGE_ID_KEY = 'daviddhol_nextId';
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : DEFAULT_DATA;
+  } catch { return DEFAULT_DATA; }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_ID_KEY, nextId);
+  } catch {}
+}
+
+let data = loadData();
+let nextId = parseInt(localStorage.getItem(STORAGE_ID_KEY) || '14');
+let sortCol = null, sortDir = 1;
+let editId = null;
+
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const svc = document.getElementById('filter-svc').value;
+  const plat = document.getElementById('filter-plat').value;
+  let rows = data.filter(r => {
+    if (q && !r.usuario.toLowerCase().includes(q)) return false;
+    if (svc && r.servicio !== svc) return false;
+    if (plat && r.plataforma !== plat) return false;
+    return true;
+  });
+  if (sortCol) {
+    rows.sort((a, b) => {
+      let va = a[sortCol], vb = b[sortCol];
+      if (sortCol === 'cantidad') {
+        va = isNaN(+va) ? -1 : +va;
+        vb = isNaN(+vb) ? -1 : +vb;
+      } else {
+        va = va.toLowerCase(); vb = vb.toLowerCase();
+      }
+      return va < vb ? -sortDir : va > vb ? sortDir : 0;
+    });
+  }
+  return rows;
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = 1; }
+  document.querySelectorAll('th').forEach(t => t.classList.remove('sorted'));
+  const el = document.getElementById('th-' + col);
+  if (el) el.classList.add('sorted');
+  render();
+}
+
+function svcTag(svc) {
+  if (!svc) return '<span class="svc-empty">—</span>';
+  const cls = {
+    'Imperium': 'tag-imperium',
+    'Arc Raiders': 'tag-arc',
+    'Rainbow Six': 'tag-rainbow',
+    'Spoofer': 'tag-spoofer',
+  }[svc] || 'tag-plat';
+  return `<span class="tag ${cls}">${svc}</span>`;
+}
+
+function render() {
+  const rows = getFiltered();
+  document.getElementById('count-pill').textContent = rows.length;
+  const tb = document.getElementById('tbody');
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="7" class="empty-state">Sin resultados</td></tr>';
+    updateStats();
+    return;
+  }
+  tb.innerHTML = rows.map((r, i) => {
+    const qty = r.cantidad === '---' || !r.cantidad
+      ? '<span class="qty-dash">—</span>'
+      : `<span class="qty-val">${r.cantidad}</span>`;
+    return `<tr>
+      <td class="row-num">${i+1}</td>
+      <td class="user-name">${r.usuario}</td>
+      <td>${qty}</td>
+      <td><span class="tag tag-plat">${r.plataforma}</span></td>
+      <td>${svcTag(r.servicio)}</td>
+      <td class="notes-text" title="${r.notas}">${r.notas || ''}</td>
+      <td><button class="btn-del" onclick="delRow(${r.id})" title="Eliminar">✕</button></td>
+    </tr>`;
+  }).join('');
+  updateStats();
+}
+
+function updateStats() {
+  const total = data.length;
+  const svcs = [...new Set(data.map(r => r.servicio).filter(Boolean))].length;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total usuarios</div><div class="stat-val">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Servicios</div><div class="stat-val">${svcs}</div></div>
+  `;
+}
+
+function openModal(id) {
+  editId = id || null;
+  document.getElementById('modal-title').textContent = editId ? 'Editar registro' : 'Nuevo registro';
+  if (editId) {
+    const r = data.find(x => x.id === editId);
+    document.getElementById('f-user').value = r.usuario;
+    document.getElementById('f-qty').value = r.cantidad;
+    document.getElementById('f-plat').value = r.plataforma;
+    document.getElementById('f-svc').value = r.servicio;
+    document.getElementById('f-notes').value = r.notas;
+  } else {
+    ['f-user','f-qty','f-plat','f-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-svc').value = '';
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('f-user').focus();
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+function saveRow() {
+  const u = document.getElementById('f-user').value.trim();
+  if (!u) { document.getElementById('f-user').focus(); return; }
+  const row = {
+    id: editId || nextId++,
+    usuario: u,
+    cantidad: document.getElementById('f-qty').value.trim() || '---',
+    plataforma: document.getElementById('f-plat').value.trim() || '—',
+    servicio: document.getElementById('f-svc').value,
+    notas: document.getElementById('f-notes').value.trim(),
+  };
+  if (editId) {
+    const idx = data.findIndex(x => x.id === editId);
+    data[idx] = row;
+  } else {
+    data.push(row);
+  }
+  closeModal();
+  saveData();
+  render();
+  showToast(editId ? 'Registro actualizado' : 'Registro agregado');
+}
+
+function delRow(id) {
+  data = data.filter(x => x.id !== id);
+  saveData();
+  render();
+  showToast('Registro eliminado');
+}
+
+function exportCSV() {
+  const rows = getFiltered();
+  const header = ['#','Usuario','Cantidad','Plataforma','Servicio','Notas'];
+  const lines = [header.join(','), ...rows.map((r,i) =>
+    [i+1, r.usuario, r.cantidad, r.plataforma, r.servicio, `"${r.notas}"`].join(',')
+  )];
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'instalaciones.csv';
+  a.click();
+  showToast('CSV exportado');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
